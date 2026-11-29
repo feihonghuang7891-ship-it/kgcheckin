@@ -112,7 +112,7 @@ async function main() {
             if (i != 8) {
               await delay(30 * 1000)
             }
-          } else if (ad.error_code === 30002) {
+          } else if (ad.error_code === 30002 || ad.error_code === 20028) {
             printGreen("今天次数已用光")
             break
           } else {
