@@ -44,6 +44,18 @@ async function main() {
       // 不影响其余账号继续执行，也保证后续通知与 secret 刷新一定能触发。
       try {
         let headers = { 'cookie': 'token=' + user.token + '; userid=' + user.userid }
+        // 每次运行先刷新登录令牌（概念版令牌寿命很短，靠高频刷新保持有效）
+        try {
+          const refreshed = await send(`/login/token?timestrap=${Date.now()}`, "POST", headers)
+          if (refreshed?.status == 1 && refreshed?.data?.token && refreshed.data.token !== user.token) {
+            user.token = refreshed.data.token
+            headers = { 'cookie': 'token=' + user.token + '; userid=' + user.userid }
+            needRefresh = true
+            printGreen('登录令牌已刷新')
+          }
+        } catch (e) {
+          printYellow(`令牌刷新失败，继续使用原令牌: ${e.message}`)
+        }
         const userDetail = await send(`/user/detail?timestrap=${Date.now()}`, "GET", headers)
         if (userDetail?.data?.nickname == null) {
           const safeUserId = maskIdentifier(user.userid)
